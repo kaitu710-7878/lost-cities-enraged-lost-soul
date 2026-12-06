@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.level.ChunkEvent;
@@ -206,24 +205,6 @@ public final class LostCityWorldEvents {
         if (!level.isClientSide) {
             BlockState state = level.getBlockState(pos);
             level.sendBlockUpdated(pos, state, state, 3);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (!LostCityDimensionHelper.isLostCity(serverLevel)) {
-            return;
-        }
-        // DerivedLevelData ignores setWeatherParameters/setDayTime, so update the primary overworld level data
-        // while players are present in The Lost Cities dimension (time is fixed via dimension_type fixed_time).
-        if (!serverLevel.players().isEmpty()) {
-            ServerLevel overworld = serverLevel.getServer().overworld();
-            if (!overworld.isRaining() || !overworld.isThundering()) {
-                overworld.setWeatherParameters(0, 6000, true, true);
-            }
         }
     }
 }

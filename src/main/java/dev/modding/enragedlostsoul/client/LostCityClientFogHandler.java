@@ -25,6 +25,7 @@ public final class LostCityClientFogHandler {
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null && LostCityDimensionHelper.isLostCity(mc.level)) {
+            mc.level.getLevelData().setRaining(true);
             mc.level.setRainLevel(1.0F);
             mc.level.setThunderLevel(1.0F);
         }

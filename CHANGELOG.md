@@ -1,5 +1,13 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.9] - 2026-12-06
+
+### English
+- Removed server-side `overworld().setWeatherParameters(...)` calls in `LostCityWorldEvents` so the Overworld's weather is no longer affected when players enter `lostcities:lostcity`. Thunderstorm state is now enforced strictly on the client side inside `lostcities:lostcity` via `LostCityClientFogHandler`.
+
+### 日本語
+- `LostCityWorldEvents` でのサーバー側 `overworld().setWeatherParameters(...)` 呼び出しを削除し、ロストシティディメンション滞在中にオーバーワールドの天候まで雷雨にならないよう修正。雷雨状態は `LostCityClientFogHandler` によりロストシティディメンション内のクライアント側のみで維持されます。
+
 ## [1.0.0-alpha.8] - 2026-12-06
 
 ### English
