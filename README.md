@@ -34,6 +34,7 @@
      *(where $\lceil \log_{10}(x) \rceil$ yields `0` for $x \le 1$, `1` for $1 < x \le 10$, `2` for $10 < x \le 100$, etc.)*
 
 2. **The Lost Cities Dimension Rework**
+   - **Standard City Generation (`default` Preset):** Changes `lostcities:lostcity` from The Lost Cities' default mixed/`biosphere`-style generation (which caused glass spheres, unnatural voids, and broken subways) to standard **`default` preset** city generation with cohesive streets, buildings, and connected subways. *(Configurable in `config/enragedlostsoul-common.toml` — see [CONFIG.md](CONFIG.md) to select custom/addon presets or revert to legacy Lost Cities generation.)*
    - **Complete Spawn & Spawner Replacement:** All natural mob spawns and block spawners in `lostcities:lostcity` are replaced with Enraged Lost Souls.
    - **Player as a Spawner:** Players inside `lostcities:lostcity` act as mobile Enraged Lost Soul spawners using vanilla spawner intervals (200–800 ticks, up to 4 per cycle, max 6 nearby), ignoring light levels.
    - **Eternal Stormy Night & Dense Fog:** Enforces eternal midnight and thunderstorm, accompanied by fog denser than the Nether.
@@ -84,6 +85,7 @@
      *（$\lceil \log_{10}(x) \rceil$ は小数切り上げで、$1$ は `0`、$2 \sim 10$ は `1`、$11 \sim 100$ は `2` となります）*
 
 2. **ロストシティディメンションのリワーク**
+   - **標準街生成（`default` プリセット適用）:** `lostcities:lostcity` ディメンションの生成を、従来のプリセット混合・`biosphere` ベース（ガラス球・不自然な空白・地下鉄の途切れ等が発生する生成）から、標準の **`default` プリセット** に準拠した街・建物・繋がった地下鉄の生成へと変更します。*（`config/enragedlostsoul-common.toml` にてアドオンを含む別プリセットの指定や従来の生成方式への切り替えも可能です。詳細は [CONFIG.md](CONFIG.md) を参照してください。）*
    - **モブ・スポナーの完全置換:** ディメンション内でスポーンするすべてのモブおよびスポナーの中身が Enraged Lost Soul に置き換わります。
    - **プレイヤーのスポナー化:** ロストシティディメンション内にいるプレイヤー自身が Enraged Lost Soul のスポナーとして機能し、バニラのスポナーと同等の頻度（200〜800 tick、1回最大4体、周囲上限6体）で光レベルを無視して周囲にスポーンさせます。
    - **環境調整:** 常に真夜中かつ雷雨となり、ネザーより濃い霧がかかります。
