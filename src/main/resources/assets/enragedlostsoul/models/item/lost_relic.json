@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "enragedlostsoul:item/lost_relic"
+  }
+}

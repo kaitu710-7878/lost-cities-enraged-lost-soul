@@ -1,0 +1,8 @@
+{
+  "entity.enragedlostsoul.enraged_lost_soul": "激昂したロストソウル",
+  "item.enragedlostsoul.enraged_lost_soul_spawn_egg": "激昂したロストソウルのスポーンエッグ",
+  "item.enragedlostsoul.lost_relic": "失われた遺物",
+  "tooltip.enragedlostsoul.lost_relic": "右クリックで使用すると、ランダムなCuriosスロットを永久に1つ増やします。",
+  "message.enragedlostsoul.lost_relic.expanded": "失われた遺物により %s スロットが永久に +1 拡張されました！",
+  "message.enragedlostsoul.lost_relic.no_slots": "拡張可能なCuriosスロットが見つかりません。"
+}

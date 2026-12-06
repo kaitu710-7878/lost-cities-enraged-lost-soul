@@ -1,0 +1,8 @@
+{
+  "entity.enragedlostsoul.enraged_lost_soul": "Enraged Lost Soul",
+  "item.enragedlostsoul.enraged_lost_soul_spawn_egg": "Enraged Lost Soul Spawn Egg",
+  "item.enragedlostsoul.lost_relic": "Lost Relic",
+  "tooltip.enragedlostsoul.lost_relic": "Right-click to permanently gain +1 random Curios slot.",
+  "message.enragedlostsoul.lost_relic.expanded": "Lost Relic permanently expanded your %s slot by +1!",
+  "message.enragedlostsoul.lost_relic.no_slots": "No Curios slots are available to expand."
+}
