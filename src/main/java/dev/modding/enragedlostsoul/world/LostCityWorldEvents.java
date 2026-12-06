@@ -8,13 +8,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.BaseSpawner;
-import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
@@ -25,6 +24,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.event.level.ChunkWatchEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -149,45 +149,29 @@ public final class LostCityWorldEvents {
 
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
-        if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (!LostCityDimensionHelper.isLostCity(serverLevel)) {
+        if (!(event.getLevel() instanceof Level level) || !LostCityDimensionHelper.isLostCity(level)) {
             return;
         }
         if (!(event.getChunk() instanceof LevelChunk levelChunk)) {
             return;
         }
-        replaceSpawnersInChunk(levelChunk, serverLevel);
+        replaceSpawnersInChunk(levelChunk, level);
     }
 
     @SubscribeEvent
-    public static void onPlayerSyncSpawners(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
+    public static void onChunkWatch(ChunkWatchEvent.Watch event) {
+        ServerLevel serverLevel = event.getLevel();
+        if (!LostCityDimensionHelper.isLostCity(serverLevel)) {
             return;
         }
-        if (player.tickCount % 20 != 0) {
-            return;
-        }
-        if (!(player.level() instanceof ServerLevel serverLevel) || !LostCityDimensionHelper.isLostCity(serverLevel)) {
-            return;
-        }
-        ChunkPos center = player.chunkPosition();
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                if (serverLevel.hasChunk(center.x + dx, center.z + dz)) {
-                    LevelChunk chunk = serverLevel.getChunk(center.x + dx, center.z + dz);
-                    replaceSpawnersInChunk(chunk, serverLevel);
-                }
-            }
-        }
+        replaceSpawnersInChunk(event.getChunk(), serverLevel);
     }
 
-    private static void replaceSpawnersInChunk(LevelChunk levelChunk, ServerLevel serverLevel) {
+    private static void replaceSpawnersInChunk(LevelChunk levelChunk, Level level) {
         EntityType<EnragedLostSoulEntity> soulType = ModEntities.ENRAGED_LOST_SOUL.get();
         for (BlockEntity blockEntity : levelChunk.getBlockEntities().values()) {
             if (blockEntity instanceof SpawnerBlockEntity spawnerBlockEntity) {
-                replaceSpawnerIfNeeded(spawnerBlockEntity, soulType, serverLevel);
+                replaceSpawnerIfNeeded(spawnerBlockEntity, soulType, level);
             }
         }
     }
@@ -195,7 +179,7 @@ public final class LostCityWorldEvents {
     private static void replaceSpawnerIfNeeded(
             SpawnerBlockEntity spawnerBlockEntity,
             EntityType<EnragedLostSoulEntity> soulType,
-            ServerLevel serverLevel
+            Level level
     ) {
         BlockPos pos = spawnerBlockEntity.getBlockPos();
         BaseSpawner spawner = spawnerBlockEntity.getSpawner();
@@ -205,14 +189,16 @@ public final class LostCityWorldEvents {
             return;
         }
 
-        spawner.setEntityId(soulType, serverLevel, serverLevel.random, pos);
+        spawner.setEntityId(soulType, level, level.random, pos);
         CompoundTag updatedTag = spawner.save(new CompoundTag());
         updatedTag.put("SpawnPotentials", new ListTag());
-        spawner.load(serverLevel, pos, updatedTag);
+        spawner.load(level, pos, updatedTag);
         spawnerBlockEntity.setChanged();
 
-        BlockState state = serverLevel.getBlockState(pos);
-        serverLevel.sendBlockUpdated(pos, state, state, 3);
+        if (!level.isClientSide) {
+            BlockState state = level.getBlockState(pos);
+            level.sendBlockUpdated(pos, state, state, 3);
+        }
     }
 
     @SubscribeEvent

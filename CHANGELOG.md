@@ -1,5 +1,13 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.4] - 2026-12-06
+
+### English
+- Replaced periodic player-tick spawner polling with pure event-driven synchronization using `ChunkEvent.Load` (server and client) and `ChunkWatchEvent.Watch`, eliminating tick overhead while keeping spawner visuals and Jade tooltips synchronized.
+
+### 日本語
+- 毎秒のプレイヤーTickによるスポナー確認処理を廃止し、`ChunkEvent.Load`（サーバー/クライアント両側）および `ChunkWatchEvent.Watch` を用いた完全イベント駆動の同期ロジックへ置き換え（Tick負荷ゼロで描画およびJade表示を同期）。
+
 ## [1.0.0-alpha.3] - 2026-12-06
 
 ### English
