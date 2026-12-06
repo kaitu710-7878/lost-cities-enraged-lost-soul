@@ -1,5 +1,15 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.7] - 2026-12-06
+
+### English
+- Fixed the root cause preventing natural spawning of `EnragedLostSoulEntity`: `PathfinderMob#checkSpawnRules` checks `Monster#getWalkTargetValue`, which returned negative values in any non-zero light level. Overrode `checkSpawnRules(LevelAccessor, MobSpawnType)` and `getWalkTargetValue(BlockPos, LevelReader)` to ignore light levels inside `lostcities:lostcity`.
+- Removed artificial height restrictions and reverted `PotentialSpawns` group size to `1–2` for orthodox natural spawning while keeping the non-monster spawn cancellation and spawner crowd cap.
+
+### 日本語
+- `EnragedLostSoulEntity` が自然スポーンしない根本原因を修正：`PathfinderMob#checkSpawnRules` が内部で `Monster#getWalkTargetValue`（光レベルによる負の値判定）を呼び出して弾いていたため、`checkSpawnRules(LevelAccessor, MobSpawnType)` および `getWalkTargetValue(BlockPos, LevelReader)` をオーバーライドし、ロストシティディメンション内では光レベルを完全に無視するよう修正。
+- 一時的に追加していた高さ制限とグループ出現数変更を撤廃し、オーソドックスな自然湧き設定（`1〜2` 体）へ戻した（非モンスターのキャンセルおよびスポナー密集上限は維持）。
+
 ## [1.0.0-alpha.6] - 2026-12-06
 
 ### English

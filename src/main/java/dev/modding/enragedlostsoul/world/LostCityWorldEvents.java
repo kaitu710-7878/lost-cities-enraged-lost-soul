@@ -56,7 +56,7 @@ public final class LostCityWorldEvents {
             event.removeSpawnerData(data);
         }
         if (event.getMobCategory() == MobCategory.MONSTER) {
-            event.addSpawnerData(new MobSpawnSettings.SpawnerData(ModEntities.ENRAGED_LOST_SOUL.get(), 100, 2, 4));
+            event.addSpawnerData(new MobSpawnSettings.SpawnerData(ModEntities.ENRAGED_LOST_SOUL.get(), 100, 1, 2));
         }
     }
 

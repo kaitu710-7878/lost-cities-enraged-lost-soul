@@ -23,8 +23,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.levelgen.Heightmap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -70,19 +71,20 @@ public class EnragedLostSoulEntity extends Vex {
             RandomSource random
     ) {
         // Spawns only in The Lost Cities dimension, ignoring light levels.
-        if (!LostCityDimensionHelper.isLostCityAccessor(level)) {
-            return false;
+        return LostCityDimensionHelper.isLostCityAccessor(level);
+    }
+
+    @Override
+    public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnReason) {
+        if (level instanceof ServerLevelAccessor serverLevelAccessor) {
+            return LostCityDimensionHelper.isLostCityAccessor(serverLevelAccessor);
         }
-        if (spawnType == MobSpawnType.SPAWNER || spawnType == MobSpawnType.COMMAND || spawnType == MobSpawnType.SPAWN_EGG) {
-            return true;
-        }
-        // Prevent deep underground caves from saturating the monster mob cap so surface plains/mountains/cities spawn reliably.
-        int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
-        if (pos.getY() >= surfaceY - 12) {
-            return true;
-        }
-        Player nearest = level.getNearestPlayer(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 64.0D, false);
-        return nearest != null && Math.abs(nearest.getY() - pos.getY()) <= 24.0D;
+        return LostCityDimensionHelper.isLostCity(this.level());
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.0F;
     }
 
     @Override
