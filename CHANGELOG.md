@@ -1,5 +1,15 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.5] - 2026-12-06
+
+### English
+- Fixed `LostCitiesPresetBridge` to directly update Lost Cities' `DIMENSION_PROFILES` config value on config loading, config reloading, `ServerAboutToStartEvent`, and `ServerStartingEvent`, preventing `Config.resetProfileCache()` from reverting `lostcities:lostcity` back to `biosphere` (glass spheres).
+- Restored `SpawnPlacements.Type.ON_GROUND` for `EnragedLostSoulEntity` so natural spawns target solid city streets, floors, and rooftops rather than empty underground air pockets.
+
+### 日本語
+- `LostCitiesPresetBridge` にて、コンフィグロード/リロード時およびサーバー起動イベント時に Lost Cities 側の `DIMENSION_PROFILES` 設定値自体を上書きするように修正し、`Config.resetProfileCache()` による `biosphere`（ガラス球体）への巻き戻りを完全に防止。
+- `EnragedLostSoulEntity` のスポーン配置タイプを `ON_GROUND` に設定し、地下の空き空間ではなく都市の道路・床・屋上などの地表に自然スポーンするよう改善。
+
 ## [1.0.0-alpha.4] - 2026-12-06
 
 ### English

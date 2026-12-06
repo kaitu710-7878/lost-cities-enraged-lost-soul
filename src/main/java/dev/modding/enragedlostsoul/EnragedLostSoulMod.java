@@ -25,12 +25,15 @@ public class EnragedLostSoulMod {
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModLootModifiers.LOOT_MODIFIER_SERIALIZERS.register(modEventBus);
+        modEventBus.addListener(this::onConfigLoading);
         modEventBus.addListener(this::onConfigReloading);
     }
 
+    private void onConfigLoading(ModConfigEvent.Loading event) {
+        LostCitiesPresetBridge.applyConfiguredPreset();
+    }
+
     private void onConfigReloading(ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() == EnragedLostSoulConfig.COMMON_SPEC) {
-            LostCitiesPresetBridge.applyConfiguredPreset();
-        }
+        LostCitiesPresetBridge.applyConfiguredPreset();
     }
 }
