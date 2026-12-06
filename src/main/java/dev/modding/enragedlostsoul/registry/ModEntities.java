@@ -45,7 +45,7 @@ public final class ModEntities {
     public static void onSpawnPlacementRegister(SpawnPlacementRegisterEvent event) {
         event.register(
                 ENRAGED_LOST_SOUL.get(),
-                SpawnPlacements.Type.ON_GROUND,
+                SpawnPlacements.Type.NO_RESTRICTIONS,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 EnragedLostSoulEntity::checkEnragedLostSoulSpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE

@@ -1,5 +1,19 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.2] - 2026-12-06
+
+### English
+- Replaced chunk-generation and non-monster mob spawns (including passive animals) inside `lostcities:lostcity` via `EntityJoinLevelEvent`, and restricted `PotentialSpawns` additions strictly to `MobCategory.MONSTER`.
+- Allowed `EnragedLostSoulEntity` to despawn naturally when far away (`removeWhenFarAway = true`) and registered its spawn placement as `NO_RESTRICTIONS` so natural spawning continues without saturating the monster mob cap.
+- Cleared `SpawnPotentials` when replacing `SpawnerBlockEntity` entities in `lostcities:lostcity`.
+- Updated license notice: the `lost_relic.png` texture derived from Curios API is licensed under LGPL-3.0-or-later, while the rest of the mod remains under the MIT License.
+
+### 日本語
+- `EntityJoinLevelEvent` による置換と `PotentialSpawns` のカテゴリ制限（`MobCategory.MONSTER` のみ追加・他カテゴリはクリア）により、チャンク生成時の動物系エンティティを含む他モブのスポーンを完全に `Enraged Lost Soul` へ置換するよう修正。
+- `EnragedLostSoulEntity` の遠距離デスポーン（`removeWhenFarAway = true`）を有効化し、スポーン配置タイプを `NO_RESTRICTIONS` に変更して、Mob上限枯渇による自然スポーン停止を解消。
+- `SpawnerBlockEntity` の置換時に `SpawnPotentials` をクリアして元のモブへ戻らないよう修正。
+- ライセンス表記を更新：Curios API 由来の `lost_relic.png` テクスチャのみ LGPL-3.0-or-later とし、その他すべてのコード・リソースは MIT License と明記。
+
 ## [1.0.0-alpha.1] - 2026-12-06
 
 ### English

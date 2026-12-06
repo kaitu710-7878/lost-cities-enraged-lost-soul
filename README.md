@@ -19,7 +19,7 @@
 ### Overview
 **The Lost Cities - Enraged Lost Soul** is an endgame expansion and rework mod for **The Lost Cities** (Minecraft 1.20.1 Forge), inspired by *Lost Souls*. It transforms The Lost Cities dimension into an extreme endgame survival zone dominated by the **Enraged Lost Soul**.
 
-- **License:** MIT License
+- **License:** MIT License (`assets/enragedlostsoul/textures/item/lost_relic.png` only: LGPL-3.0-or-later, derived from Curios API)
 
 ### Features
 1. **New Mob: Enraged Lost Soul**
@@ -69,7 +69,7 @@
 ### 概要
 **The Lost Cities - Enraged Lost Soul** は、*Lost Souls* を参考に制作された **The Lost Cities**（Minecraft 1.20.1 Forge）向けのエンドコンテンツ化・ディメンションリワーク拡張MODです。ロストシティディメンションを、強力な **Enraged Lost Soul（激昂したロストソウル）** が支配する極限のエンドコンテンツ空間へと変貌させます。
 
-- **ライセンス:** MIT License
+- **ライセンス:** MIT License（`assets/enragedlostsoul/textures/item/lost_relic.png` のみ Curios API 由来の LGPL-3.0-or-later）
 
 ### 特徴・機能
 1. **追加モブ：Enraged Lost Soul（激昂したロストソウル）**

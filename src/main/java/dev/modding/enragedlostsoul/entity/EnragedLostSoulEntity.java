@@ -134,7 +134,7 @@ public class EnragedLostSoulEntity extends Vex {
 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
+        return true;
     }
 
     private void ensureRegenerationEffect() {
