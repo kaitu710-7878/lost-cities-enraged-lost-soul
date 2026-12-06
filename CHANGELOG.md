@@ -1,5 +1,13 @@
 # Changelog / 変更履歴
 
+## [1.0.0-beta.1] - 2026-12-06
+
+### English
+- Promoted to **Beta** (`1.0.0-beta.1`) after verifying all core features: Enraged Lost Soul mob (stats, 2x AI speed, scaling, Regeneration I, unconditional targeting, dimension exclusivity), Lost Cities dimension rework (`default` preset & config, spawner/mob replacement, player spawner, eternal midnight & thunderstorm, dense fog, 4% armor/Curios & 1% Lost Relic loot), and optional Curios API Lost Relic item.
+
+### 日本語
+- 全主要機能の動作確認完了に伴い **Beta**（`1.0.0-beta.1`）へ昇格：Enraged Lost Soul モブ（基礎ステータス・AI 2倍速・スケーリング・常時再生・無条件敵対・ディメンション限定）、ロストシティディメンションリワーク（`default` プリセット＆コンフィグ・スポナー/モブ置換・プレイヤースポナー化・常時夜＆雷雨・濃い霧・4%防具/Curios＆1%遺物ドロップ）、および Curios API オプション互換アイテム「失われた遺物」。
+
 ## [1.0.0-alpha.9] - 2026-12-06
 
 ### English
