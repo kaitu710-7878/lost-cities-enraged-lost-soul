@@ -40,8 +40,16 @@ public final class LostCityWorldEvents {
     private static final String SOUL_ENTITY_ID = "enragedlostsoul:enraged_lost_soul";
     private static final int MAX_SPAWNER_NEARBY_SOULS = 8;
     private static final double SPAWNER_CHECK_RADIUS = 16.0D;
+    private static MobSpawnSettings.SpawnerData soulSpawnerData;
 
     private LostCityWorldEvents() {
+    }
+
+    private static MobSpawnSettings.SpawnerData getSoulSpawnerData() {
+        if (soulSpawnerData == null) {
+            soulSpawnerData = new MobSpawnSettings.SpawnerData(ModEntities.ENRAGED_LOST_SOUL.get(), 100, 1, 2);
+        }
+        return soulSpawnerData;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -56,7 +64,7 @@ public final class LostCityWorldEvents {
             event.removeSpawnerData(data);
         }
         if (event.getMobCategory() == MobCategory.MONSTER) {
-            event.addSpawnerData(new MobSpawnSettings.SpawnerData(ModEntities.ENRAGED_LOST_SOUL.get(), 100, 1, 2));
+            event.addSpawnerData(getSoulSpawnerData());
         }
     }
 
@@ -209,12 +217,13 @@ public final class LostCityWorldEvents {
         if (!LostCityDimensionHelper.isLostCity(serverLevel)) {
             return;
         }
-        // Keep eternal midnight and thunderstorm in The Lost Cities dimension.
-        if (serverLevel.getDayTime() % 24000L != 18000L) {
-            serverLevel.setDayTime(18000L);
-        }
-        if (!serverLevel.isRaining() || !serverLevel.isThundering()) {
-            serverLevel.setWeatherParameters(0, 6000, true, true);
+        // DerivedLevelData ignores setWeatherParameters/setDayTime, so update the primary overworld level data
+        // while players are present in The Lost Cities dimension (time is fixed via dimension_type fixed_time).
+        if (!serverLevel.players().isEmpty()) {
+            ServerLevel overworld = serverLevel.getServer().overworld();
+            if (!overworld.isRaining() || !overworld.isThundering()) {
+                overworld.setWeatherParameters(0, 6000, true, true);
+            }
         }
     }
 }

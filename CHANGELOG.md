@@ -1,5 +1,15 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.8] - 2026-12-06
+
+### English
+- Fixed the actual root cause blocking all natural spawns: `NaturalSpawner.canSpawnMobAt` checks `List.contains(spawnerData)` across two `PotentialSpawns` calls, and creating a `new SpawnerData(...)` instance each time caused `contains()` to always return `false`. Reused a single cached `SpawnerData` instance (`getSoulSpawnerData()`).
+- Fixed eternal midnight and thunderstorm in `lostcities:lostcity`: because non-overworld dimensions use `DerivedLevelData` (whose `setDayTime`/`setRaining`/`setThundering` are no-ops), added `data/lostcities/dimension_type/lostcity.json` with `"fixed_time": 18000`, updated `overworld()` weather while players are in `lostcities:lostcity`, and enforced client rain/thunder levels in `LostCityClientFogHandler`.
+
+### 日本語
+- 自然スポーンが1体も発生していなかった真の根本原因を修正：`NaturalSpawner.canSpawnMobAt` が `PotentialSpawns` を2回呼び出して `List.contains(spawnerData)` で一致判定を行っており、毎回 `new SpawnerData(...)` を返していたため常に `false` になっていた問題を、単一キャッシュインスタンス（`getSoulSpawnerData()`）の再利用で解消。
+- ロストシティディメンションの常時夜・雷雨を修正：別ディメンションが `DerivedLevelData`（`setDayTime`/`setRaining`/`setThundering` が空実装）である仕様に対応するため、`data/lostcities/dimension_type/lostcity.json` にて `"fixed_time": 18000` を設定し、プレイヤー滞在中は `overworld()` の天候を雷雨へ更新するとともにクライアント側の雨・雷レベルを維持するよう修正。
+
 ## [1.0.0-alpha.7] - 2026-12-06
 
 ### English

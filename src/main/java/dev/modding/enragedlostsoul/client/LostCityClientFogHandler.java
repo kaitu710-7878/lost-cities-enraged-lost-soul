@@ -6,15 +6,28 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Renders dense fog (thicker than the Nether) inside The Lost Cities dimension.
+ * Renders dense fog (thicker than the Nether) and keeps thunderstorm visuals inside The Lost Cities dimension.
  */
 @Mod.EventBusSubscriber(modid = EnragedLostSoulMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class LostCityClientFogHandler {
     private LostCityClientFogHandler() {
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && LostCityDimensionHelper.isLostCity(mc.level)) {
+            mc.level.setRainLevel(1.0F);
+            mc.level.setThunderLevel(1.0F);
+        }
     }
 
     @SubscribeEvent
