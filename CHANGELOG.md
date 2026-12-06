@@ -1,5 +1,19 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.3] - 2026-12-06
+
+### English
+- Added `enragedlostsoul-common.toml` configuration (`dimensionGenerationMode` and `dimensionPreset`) and `LostCitiesPresetBridge` so `lostcities:lostcity` defaults to the standard `default` Lost Cities preset (fixing mixed/broken subways and empty voids from `biosphere`), while allowing addon presets or legacy behavior.
+- Fixed infinite Enraged Lost Soul multiplication (thousands of entities) by cancelling non-monster spawns directly instead of converting them into `MONSTER` souls, and added a nearby entity cap (8 within 16 blocks) for spawner-originated spawns.
+- Fixed spawner visual/Jade desync by syncing block updates (`sendBlockUpdated`) upon spawner replacement on chunk load and periodic nearby chunk checks.
+- Added bilingual `CONFIG.md`.
+
+### 日本語
+- `enragedlostsoul-common.toml` コンフィグ（`dimensionGenerationMode`, `dimensionPreset`）と `LostCitiesPresetBridge` を追加し、`lostcities:lostcity` の生成をデフォルトプリセット（`default`）準拠に修正（`biosphere` 由来の地下鉄途切れや空白を解消）。アドオンプリセット指定および従来の不安定な仕様への切り替えにも対応。
+- 非モンスター（動物・魚・コウモリ等）を `MONSTER` のソウルへ変換していたことによる無限増殖バグ（数千体への爆発的増加および地上自然スポーン阻害）を修正し、スポナー由来の密集スポーンを周囲16ブロック上限8体に制限。
+- スポナー置換時に `sendBlockUpdated` でクライアントへ同期するよう修正し、内部で回転するモブ見た目および Jade 表示が `Enraged Lost Soul` に反映されるよう改善。
+- 日英バイリンガルの `CONFIG.md` を追加。
+
 ## [1.0.0-alpha.2] - 2026-12-06
 
 ### English
