@@ -1,5 +1,15 @@
 # Changelog / 変更履歴
 
+## [1.0.0-alpha.6] - 2026-12-06
+
+### English
+- Fixed startup `NullPointerException` (`Cannot set config value without assigned Config object present`) by checking `Config.COMMON_CONFIG.isLoaded()` before updating Lost Cities' `DIMENSION_PROFILES`.
+- Improved natural spawning across plains, mountains, and cities by prioritizing surface heights (`surfaceY - 12` or within 24 blocks vertically of a player) in `checkEnragedLostSoulSpawnRules` and increasing `PotentialSpawns` group size to `2–4` so deep underground caves do not exhaust the monster mob cap.
+
+### 日本語
+- Lost Cities の `DIMENSION_PROFILES` 更新前に `Config.COMMON_CONFIG.isLoaded()` を確認するよう修正し、起動時の `NullPointerException`（`Cannot set config value without assigned Config object present`）を解消。
+- `checkEnragedLostSoulSpawnRules` にて地表付近（`surfaceY - 12` 以上、またはプレイヤーとの垂直距離24ブロック以内）にスポーンを集中させ、`PotentialSpawns` のグループ数を `2〜4` に引き上げることで、地下洞窟にMob上限を奪われず平原・山・都市どこでも自然スポーンするよう改善。
+
 ## [1.0.0-alpha.5] - 2026-12-06
 
 ### English

@@ -43,7 +43,7 @@ public final class LostCitiesPresetBridge {
 
     @SuppressWarnings("unchecked")
     public static void applyConfiguredPreset() {
-        if (!EnragedLostSoulConfig.COMMON_SPEC.isLoaded()) {
+        if (!EnragedLostSoulConfig.COMMON_SPEC.isLoaded() || !Config.COMMON_CONFIG.isLoaded()) {
             return;
         }
         if (EnragedLostSoulConfig.DIMENSION_GENERATION_MODE.get()
