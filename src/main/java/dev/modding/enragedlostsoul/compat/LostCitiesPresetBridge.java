@@ -76,24 +76,29 @@ public final class LostCitiesPresetBridge {
                     }
                 }
                 updated.add(LOST_CITY_PREFIX + preset);
-                dimProfiles.set(updated);
+                if (!updated.equals(current)) {
+                    dimProfiles.set(updated);
+                }
             }
 
             Config.resetProfileCache();
-            Config.getProfileForDimension(LostCityDimensionHelper.LOST_CITY_DIM_KEY);
+            if (Config.SERVER_CONFIG.isLoaded()) {
+                // Config.getProfileForDimension mutates SERVER_CONFIG (SELECTED_PROFILE), so only invoke it when SERVER_CONFIG is loaded.
+                Config.getProfileForDimension(LostCityDimensionHelper.LOST_CITY_DIM_KEY);
 
-            Field cacheField = Config.class.getDeclaredField("dimensionProfileCache");
-            cacheField.setAccessible(true);
-            Object cacheObj = cacheField.get(null);
-            if (cacheObj instanceof Map<?, ?> rawMap) {
-                Map<ResourceKey<Level>, String> cache = (Map<ResourceKey<Level>, String>) rawMap;
-                cache.put(LostCityDimensionHelper.LOST_CITY_DIM_KEY, preset);
-                LOGGER.info("[EnragedLostSoul] Applied lostcities:lostcity dimension preset '{}'.", preset);
+                Field cacheField = Config.class.getDeclaredField("dimensionProfileCache");
+                cacheField.setAccessible(true);
+                Object cacheObj = cacheField.get(null);
+                if (cacheObj instanceof Map<?, ?> rawMap) {
+                    Map<ResourceKey<Level>, String> cache = (Map<ResourceKey<Level>, String>) rawMap;
+                    cache.put(LostCityDimensionHelper.LOST_CITY_DIM_KEY, preset);
+                    LOGGER.info("[EnragedLostSoul] Applied lostcities:lostcity dimension preset '{}'.", preset);
+                }
             }
         } catch (ReflectiveOperationException e) {
             LOGGER.error("[EnragedLostSoul] Failed to override Lost Cities dimension preset to '{}'.", preset, e);
-        } catch (IllegalStateException ignored) {
-            // Lost Cities config spec may not be loaded yet during early mod config events.
+        } catch (IllegalStateException | NullPointerException e) {
+            LOGGER.debug("[EnragedLostSoul] Deferred Lost Cities preset '{}' until configs are fully bound: {}", preset, e.getMessage());
         }
     }
 }

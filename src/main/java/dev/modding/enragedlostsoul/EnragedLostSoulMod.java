@@ -30,10 +30,14 @@ public class EnragedLostSoulMod {
     }
 
     private void onConfigLoading(ModConfigEvent.Loading event) {
-        LostCitiesPresetBridge.applyConfiguredPreset();
+        if (event.getConfig().getSpec() == EnragedLostSoulConfig.COMMON_SPEC) {
+            LostCitiesPresetBridge.applyConfiguredPreset();
+        }
     }
 
     private void onConfigReloading(ModConfigEvent.Reloading event) {
-        LostCitiesPresetBridge.applyConfiguredPreset();
+        if (event.getConfig().getSpec() == EnragedLostSoulConfig.COMMON_SPEC) {
+            LostCitiesPresetBridge.applyConfiguredPreset();
+        }
     }
 }

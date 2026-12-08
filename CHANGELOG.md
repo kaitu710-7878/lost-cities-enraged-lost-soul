@@ -1,5 +1,13 @@
 # Changelog / 変更履歴
 
+## [1.0.0-beta.2] - 2026-12-08
+
+### English
+- Fixed a startup `NullPointerException` (`Cannot set config value without assigned Config object present`) and modloading deadlock/hang caused by calling `Config.getProfileForDimension(...)` during `ModConfigEvent.Loading` before Lost Cities' `SERVER_CONFIG` (`SELECTED_PROFILE`) was loaded. `LostCitiesPresetBridge` now only invokes `Config.getProfileForDimension(...)` when `Config.SERVER_CONFIG.isLoaded()` is true, skips redundant `DIMENSION_PROFILES.set(...)` writes when unchanged, filters `ModConfigEvent` to `EnragedLostSoulConfig.COMMON_SPEC`, and guards against unbound config exceptions.
+
+### 日本語
+- `ModConfigEvent.Loading` 中に Lost Cities の `SERVER_CONFIG`（`SELECTED_PROFILE`）が未ロードの状態で `Config.getProfileForDimension(...)` を呼び出していたために発生していた `NullPointerException`（`Cannot set config value without assigned Config object present`）および起動時のデッドロック・ハングを修正。`LostCitiesPresetBridge` は `Config.SERVER_CONFIG.isLoaded()` が true の場合のみ `Config.getProfileForDimension(...)` を呼び出し、変更がない場合の不要な `DIMENSION_PROFILES.set(...)` 書き込みをスキップするとともに、`ModConfigEvent` の対象を `EnragedLostSoulConfig.COMMON_SPEC` に限定し未バインド例外を安全に保護するよう改善。
+
 ## [1.0.0-beta.1] - 2026-12-06
 
 ### English
