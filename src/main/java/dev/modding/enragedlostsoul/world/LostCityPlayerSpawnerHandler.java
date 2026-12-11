@@ -23,8 +23,8 @@ public final class LostCityPlayerSpawnerHandler {
     private static final String NBT_SPAWN_DELAY = "EnragedLostSoulPlayerSpawnerDelay";
     private static final int MIN_SPAWN_DELAY = 200;
     private static final int MAX_SPAWN_DELAY = 800;
-    private static final int SPAWN_COUNT = 4;
-    private static final int MAX_NEARBY_ENTITIES = 6;
+    private static final int SPAWN_COUNT = 2;
+    private static final int MAX_NEARBY_ENTITIES = 4;
     private static final double SPAWN_RANGE = 4.0D;
 
     private LostCityPlayerSpawnerHandler() {
@@ -54,6 +54,10 @@ public final class LostCityPlayerSpawnerHandler {
         }
 
         data.putInt(NBT_SPAWN_DELAY, MIN_SPAWN_DELAY + random.nextInt(MAX_SPAWN_DELAY - MIN_SPAWN_DELAY));
+
+        if (LostCityWorldEvents.isDimensionSoulCapReached(serverLevel)) {
+            return;
+        }
 
         AABB checkBox = player.getBoundingBox().inflate(SPAWN_RANGE * 2.0D, 4.0D, SPAWN_RANGE * 2.0D);
         int nearbyCount = serverLevel.getEntitiesOfClass(EnragedLostSoulEntity.class, checkBox).size();

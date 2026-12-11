@@ -1,5 +1,19 @@
 # Changelog / 変更履歴
 
+## [1.0.0-beta.3] - 2026-12-11
+
+### English
+- Replaced unconditional global player targeting on `EnragedLostSoulEntity` with standard Vex-style nearby player detection (`FOLLOW_RANGE` reverted from `256.0` to default `16.0` with line-of-sight checks and `HurtByTargetGoal`).
+- Added `LostCityChestAlertHandler`: opening or closing chests (including barrels, shulker boxes, ender chests, and `forge:chests`) in `lostcities:lostcity` alerts nearby Enraged Lost Souls within a 24-block radius.
+- Added a concurrent hostility cap of **12** Enraged Lost Souls per player.
+- Scaled maximum Enraged Lost Soul population in `lostcities:lostcity` down to 60% of the previous baseline (`42` souls per player dimension cap, `5` nearby block spawners, and `2` per cycle / `4` nearby for player spawner spawns).
+
+### 日本語
+- `EnragedLostSoulEntity` の全範囲無条件敵対を廃止し、通常のヴェックスと同じ周囲プレイヤー感知（`FOLLOW_RANGE` を `256.0` から標準 `16.0` に戻し、視線判定および被弾反撃を使用）へ変更しました。
+- `LostCityChestAlertHandler` を追加し、`lostcities:lostcity` 内でチェスト類（チェスト、樽、シュルカーボックス、エンダーチェスト、`forge:chests` 等）を開閉した際、半径24ブロック以内のロストソウルが検知して敵対する機能を追加しました。
+- 同時に敵対できるロストソウルの上限を **12体** に制限しました。
+- ロストシティディメンションに最大で存在できるロストソウルの数を従来の60%相当（ディメンション全体でプレイヤー1人あたり42体、スポナー周辺上限5体、プレイヤースポナー1回最大2体・周囲上限4体）に引き下げました。
+
 ## [1.0.0-beta.2] - 2026-12-08
 
 ### English

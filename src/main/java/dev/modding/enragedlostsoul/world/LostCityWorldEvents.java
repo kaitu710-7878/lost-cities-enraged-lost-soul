@@ -37,7 +37,8 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = EnragedLostSoulMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class LostCityWorldEvents {
     private static final String SOUL_ENTITY_ID = "enragedlostsoul:enraged_lost_soul";
-    private static final int MAX_SPAWNER_NEARBY_SOULS = 8;
+    private static final int MAX_SPAWNER_NEARBY_SOULS = 5;
+    private static final int MAX_SOULS_PER_PLAYER = 42;
     private static final double SPAWNER_CHECK_RADIUS = 16.0D;
     private static MobSpawnSettings.SpawnerData soulSpawnerData;
 
@@ -78,11 +79,14 @@ public final class LostCityWorldEvents {
         Mob mob = event.getEntity();
         MobSpawnType spawnType = event.getSpawnType();
 
-        // Cap dense spawner clusters to prevent excessive spawns from noclipping souls.
+        // Cap dense spawner clusters and overall dimension population (60% of baseline).
         if (mob instanceof EnragedLostSoulEntity) {
-            if (spawnType == MobSpawnType.SPAWNER && isSpawnerCrowded(serverLevel, mob.getX(), mob.getY(), mob.getZ())) {
-                event.setSpawnCancelled(true);
-                event.setCanceled(true);
+            if (spawnType != MobSpawnType.COMMAND && spawnType != MobSpawnType.SPAWN_EGG) {
+                if (isDimensionSoulCapReached(serverLevel)
+                        || (spawnType == MobSpawnType.SPAWNER && isSpawnerCrowded(serverLevel, mob.getX(), mob.getY(), mob.getZ()))) {
+                    event.setSpawnCancelled(true);
+                    event.setCanceled(true);
+                }
             }
             return;
         }
@@ -97,6 +101,9 @@ public final class LostCityWorldEvents {
         // Only replace MONSTER spawns; non-monster spawns (animals, fish, bats) are simply cancelled
         // to avoid infinite replacement loops when non-monster category caps remain at 0.
         if (mob.getType().getCategory() == MobCategory.MONSTER) {
+            if (isDimensionSoulCapReached(serverLevel)) {
+                return;
+            }
             if (spawnType == MobSpawnType.SPAWNER && isSpawnerCrowded(serverLevel, mob.getX(), mob.getY(), mob.getZ())) {
                 return;
             }
@@ -121,6 +128,11 @@ public final class LostCityWorldEvents {
         }
         // Cancel any remaining non-soul mobs (such as chunk-generation animals) without spawning extras.
         event.setCanceled(true);
+    }
+
+    public static boolean isDimensionSoulCapReached(ServerLevel level) {
+        int maxSouls = MAX_SOULS_PER_PLAYER * Math.max(1, level.players().size());
+        return level.getEntities(ModEntities.ENRAGED_LOST_SOUL.get(), EnragedLostSoulEntity::isAlive).size() >= maxSouls;
     }
 
     private static boolean isSpawnerCrowded(ServerLevel level, double x, double y, double z) {
