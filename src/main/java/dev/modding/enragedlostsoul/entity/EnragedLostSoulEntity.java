@@ -1,5 +1,6 @@
 package dev.modding.enragedlostsoul.entity;
 
+import dev.modding.enragedlostsoul.config.EnragedLostSoulConfig;
 import dev.modding.enragedlostsoul.registry.ModEntities;
 import dev.modding.enragedlostsoul.util.LostCityDimensionHelper;
 import dev.shadowsoffire.attributeslib.api.ALObjects;
@@ -21,7 +22,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
@@ -32,8 +33,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Enraged Lost Soul: Vex-based endgame entity exclusive to The Lost Cities dimension.
@@ -44,12 +47,15 @@ public class EnragedLostSoulEntity extends Vex {
     public static final double BASE_ARMOR_TOUGHNESS = 12.0D;
     public static final double BASE_ATTACK_DAMAGE = 24.0D;
     public static final double BASE_ARMOR_PIERCE = 8.0D;
+    public static final double NORMAL_FOLLOW_RANGE = 32.0D;
+    public static final double HARD_FOLLOW_RANGE = 256.0D;
     public static final int MAX_CONCURRENT_HOSTILE_SOULS = 12;
-    private static final int CHEST_ALERT_DURATION_TICKS = 200;
 
     private static final String NBT_SCALED = "EnragedLostSoulScaled";
+    private static final String NBT_PERSISTENT_TARGET = "PersistentTargetUUID";
     private boolean scaled = false;
-    private int chestAlertTicks = 0;
+    @Nullable
+    private UUID persistentTargetUuid;
 
     public EnragedLostSoulEntity(EntityType<? extends Vex> entityType, Level level) {
         super(entityType, level);
@@ -62,6 +68,7 @@ public class EnragedLostSoulEntity extends Vex {
                 .add(Attributes.ARMOR, BASE_ARMOR)
                 .add(Attributes.ARMOR_TOUGHNESS, BASE_ARMOR_TOUGHNESS)
                 .add(Attributes.ATTACK_DAMAGE, BASE_ATTACK_DAMAGE)
+                .add(Attributes.FOLLOW_RANGE, NORMAL_FOLLOW_RANGE)
                 .add(Attributes.FLYING_SPEED, 0.4D)
                 .add(Attributes.MOVEMENT_SPEED, 0.4D)
                 .add(ALObjects.Attributes.ARMOR_PIERCE.get(), BASE_ARMOR_PIERCE);
@@ -94,43 +101,56 @@ public class EnragedLostSoulEntity extends Vex {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        // Match vanilla Vex nearby player detection (follow range & line-of-sight), capped at 12 concurrent hostile souls.
+        // Normal mode: 2x Vex detection range (32 blocks, including through walls) + persistent hostility, capped at 12.
+        // Hard mode: unconditional dimension-wide targeting with no hostility cap.
         this.targetSelector.removeAllGoals(goal -> true);
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(3, new SoulNearestAttackablePlayerGoal(this));
+        this.targetSelector.addGoal(2, new SoulDynamicTargetGoal(this));
     }
 
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        if (target instanceof Player player && !this.level().isClientSide && this.getTarget() != player) {
-            if (!this.canAcceptPlayerTarget(player)) {
+        if (target instanceof Player player && !this.level().isClientSide) {
+            if (!EnragedLostSoulConfig.isHardMode()
+                    && this.getTarget() != player
+                    && !this.canAcceptPlayerTarget(player)) {
                 super.setTarget(null);
                 return;
+            }
+            if (isValidTargetPlayer(player)) {
+                this.persistentTargetUuid = player.getUUID();
             }
         }
         super.setTarget(target);
     }
 
     /**
-     * Alerts this soul to a player opening or closing a chest within 24 blocks, respecting the concurrent hostility cap.
+     * Alerts this soul to a player opening or closing a chest within 32 blocks, triggering persistent hostility.
      */
     public void alertToChestActivity(ServerPlayer player) {
-        if (!this.isAlive() || !player.isAlive() || player.isCreative() || player.isSpectator()) {
+        if (!this.isAlive() || !isValidTargetPlayer(player)) {
             return;
         }
         if (this.getTarget() == player) {
-            this.chestAlertTicks = CHEST_ALERT_DURATION_TICKS;
+            this.persistentTargetUuid = player.getUUID();
             return;
         }
-        if (this.canAcceptPlayerTarget(player)) {
-            this.chestAlertTicks = CHEST_ALERT_DURATION_TICKS;
+        if (EnragedLostSoulConfig.isHardMode() || this.canAcceptPlayerTarget(player)) {
+            this.persistentTargetUuid = player.getUUID();
             super.setTarget(player);
         }
     }
 
+    private static boolean isValidTargetPlayer(@Nullable Player player) {
+        return player != null && player.isAlive() && !player.isCreative() && !player.isSpectator();
+    }
+
     private boolean canAcceptPlayerTarget(Player player) {
-        if (player.isCreative() || player.isSpectator() || !player.isAlive()) {
+        if (!isValidTargetPlayer(player)) {
             return false;
+        }
+        if (EnragedLostSoulConfig.isHardMode()) {
+            return true;
         }
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return true;
@@ -142,6 +162,14 @@ public class EnragedLostSoulEntity extends Vex {
         return activeHostileCount < MAX_CONCURRENT_HOSTILE_SOULS;
     }
 
+    private void syncFollowRangeForMode() {
+        double desiredRange = EnragedLostSoulConfig.isHardMode() ? HARD_FOLLOW_RANGE : NORMAL_FOLLOW_RANGE;
+        AttributeInstance followRange = this.getAttribute(Attributes.FOLLOW_RANGE);
+        if (followRange != null && Double.compare(followRange.getBaseValue(), desiredRange) != 0) {
+            followRange.setBaseValue(desiredRange);
+        }
+    }
+
     @Override
     public void tick() {
         if (!this.level().isClientSide && !LostCityDimensionHelper.isLostCity(this.level())) {
@@ -149,12 +177,11 @@ public class EnragedLostSoulEntity extends Vex {
             return;
         }
 
-        if (!this.level().isClientSide && !this.scaled) {
-            this.applyPlayerBasedScaling();
-        }
-
-        if (!this.level().isClientSide && this.chestAlertTicks > 0) {
-            this.chestAlertTicks--;
+        if (!this.level().isClientSide) {
+            this.syncFollowRangeForMode();
+            if (!this.scaled) {
+                this.applyPlayerBasedScaling();
+            }
         }
 
         super.tick();
@@ -190,12 +217,18 @@ public class EnragedLostSoulEntity extends Vex {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean(NBT_SCALED, this.scaled);
+        if (this.persistentTargetUuid != null) {
+            compound.putUUID(NBT_PERSISTENT_TARGET, this.persistentTargetUuid);
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.scaled = compound.getBoolean(NBT_SCALED);
+        this.persistentTargetUuid = compound.hasUUID(NBT_PERSISTENT_TARGET)
+                ? compound.getUUID(NBT_PERSISTENT_TARGET)
+                : null;
     }
 
     @Override
@@ -274,25 +307,118 @@ public class EnragedLostSoulEntity extends Vex {
     }
 
     /**
-     * Standard Vex-style player targeting with concurrent hostility cap and brief wall-piercing persistence after chest alerts.
+     * Mode-aware targeting goal:
+     * - NORMAL: 32-block detection (2x Vex normal & through-wall range), persistent hostility once aggroed, max 12 concurrent.
+     * - HARD: unconditional dimension-wide targeting with no concurrent cap.
      */
-    private static class SoulNearestAttackablePlayerGoal extends NearestAttackableTargetGoal<Player> {
+    private static class SoulDynamicTargetGoal extends TargetGoal {
         private final EnragedLostSoulEntity soul;
+        @Nullable
+        private ServerPlayer pendingTarget;
 
-        public SoulNearestAttackablePlayerGoal(EnragedLostSoulEntity soul) {
-            super(soul, Player.class, 10, true, false,
-                    target -> target instanceof Player player && soul.canAcceptPlayerTarget(player));
+        public SoulDynamicTargetGoal(EnragedLostSoulEntity soul) {
+            super(soul, false, false);
             this.soul = soul;
+            this.setFlags(EnumSet.of(Flag.TARGET));
+        }
+
+        @Override
+        public boolean canUse() {
+            this.pendingTarget = this.findTarget();
+            return this.pendingTarget != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity current = this.soul.getTarget();
-            if (this.soul.chestAlertTicks > 0 && current instanceof Player player
-                    && player.isAlive() && !player.isCreative() && !player.isSpectator()) {
+            if (!(this.soul.level() instanceof ServerLevel serverLevel)) {
+                return false;
+            }
+            if (EnragedLostSoulConfig.isHardMode()) {
+                ServerPlayer nearest = this.findHardModeTarget(serverLevel);
+                if (nearest == null) {
+                    return false;
+                }
+                if (nearest != this.soul.getTarget()) {
+                    this.soul.setTarget(nearest);
+                }
                 return true;
             }
-            return super.canContinueToUse();
+
+            LivingEntity current = this.soul.getTarget();
+            if (current instanceof ServerPlayer player && player.level() == serverLevel && isValidTargetPlayer(player)) {
+                return true;
+            }
+
+            // Re-acquire persistent target if valid in this dimension.
+            ServerPlayer persistent = this.findPersistentTarget(serverLevel);
+            if (persistent != null && this.soul.canAcceptPlayerTarget(persistent)) {
+                this.soul.setTarget(persistent);
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void start() {
+            this.soul.setTarget(this.pendingTarget);
+            super.start();
+        }
+
+        @Override
+        public void tick() {
+            if (this.soul.getTarget() == null || !this.soul.getTarget().isAlive()) {
+                ServerPlayer next = this.findTarget();
+                if (next != null) {
+                    this.soul.setTarget(next);
+                }
+            }
+        }
+
+        @Nullable
+        private ServerPlayer findTarget() {
+            if (!(this.soul.level() instanceof ServerLevel serverLevel)) {
+                return null;
+            }
+            if (EnragedLostSoulConfig.isHardMode()) {
+                return this.findHardModeTarget(serverLevel);
+            }
+
+            ServerPlayer persistent = this.findPersistentTarget(serverLevel);
+            if (persistent != null) {
+                if (this.soul.getTarget() == persistent || this.soul.canAcceptPlayerTarget(persistent)) {
+                    return persistent;
+                }
+                return null;
+            }
+
+            double maxDistSqr = NORMAL_FOLLOW_RANGE * NORMAL_FOLLOW_RANGE;
+            return serverLevel.players().stream()
+                    .filter(EnragedLostSoulEntity::isValidTargetPlayer)
+                    .filter(p -> p.distanceToSqr(this.soul) <= maxDistSqr)
+                    .filter(this.soul::canAcceptPlayerTarget)
+                    .min(Comparator.comparingDouble(p -> p.distanceToSqr(this.soul)))
+                    .orElse(null);
+        }
+
+        @Nullable
+        private ServerPlayer findHardModeTarget(ServerLevel serverLevel) {
+            return serverLevel.players().stream()
+                    .filter(EnragedLostSoulEntity::isValidTargetPlayer)
+                    .min(Comparator.comparingDouble(p -> p.distanceToSqr(this.soul)))
+                    .orElse(null);
+        }
+
+        @Nullable
+        private ServerPlayer findPersistentTarget(ServerLevel serverLevel) {
+            if (this.soul.persistentTargetUuid == null) {
+                return null;
+            }
+            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(this.soul.persistentTargetUuid);
+            if (player == null || player.level() != serverLevel || !isValidTargetPlayer(player)) {
+                this.soul.persistentTargetUuid = null;
+                return null;
+            }
+            return player;
         }
     }
 }

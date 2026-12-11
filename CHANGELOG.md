@@ -1,5 +1,25 @@
 # Changelog / 変更履歴
 
+## [1.0.0-beta.4] - 2026-12-11
+
+### English
+- Added `[gameplay].difficultyMode` (`NORMAL` / `HARD`, default `NORMAL`) to `enragedlostsoul-common.toml`.
+- Updated `NORMAL` mode behavior:
+  - Doubled Vex detection range (normal and through-wall detection set to **32 blocks**).
+  - Made hostility **persistent** once aggroed (saved in NBT as `PersistentTargetUUID` until player death, dimension exit, or Creative/Spectator mode).
+  - Increased chest open/close detection radius from `24` to **32 blocks**.
+  - Kept the 12 concurrent hostile souls cap and 60% spawn population limits.
+- `HARD` mode restores the previous unconditional dimension-wide targeting (`256` follow range, no concurrent hostility cap) and original higher spawn limits (`8` nearby block spawners, `4` per cycle / `6` nearby player spawners, no 42/player cap).
+
+### 日本語
+- `enragedlostsoul-common.toml` に難易度モード設定 `[gameplay].difficultyMode`（`NORMAL` / `HARD`、デフォルト `NORMAL`）を追加しました。
+- `NORMAL`（通常モード）の挙動を調整：
+  - 通常感知範囲・壁越し感知範囲をヴェックスの倍（**半径32ブロック**）に設定しました。
+  - **1度敵対したら永続敵対**するようにしました（プレイヤーの死亡・別ディメンション移動・クリエイティブ/スペクテイター化まで維持、NBT にも保存）。
+  - チェスト開閉検知範囲を半径 `24` ブロックから **半径32ブロック** に拡大しました。
+  - 同時敵対上限12体および最大存在数60%調整は通常モードで維持されます。
+- `HARD`（ハードモード）では以前までの常時敵対（ディメンション内全範囲・同時敵対上限なし）および以前と同じスポーン上限（全体上限42体制限なし、スポナー周辺8体、プレイヤースポナー1回4体・周囲上限6体）で遊べます。
+
 ## [1.0.0-beta.3] - 2026-12-11
 
 ### English

@@ -1,6 +1,7 @@
 package dev.modding.enragedlostsoul.world;
 
 import dev.modding.enragedlostsoul.EnragedLostSoulMod;
+import dev.modding.enragedlostsoul.config.EnragedLostSoulConfig;
 import dev.modding.enragedlostsoul.entity.EnragedLostSoulEntity;
 import dev.modding.enragedlostsoul.registry.ModEntities;
 import dev.modding.enragedlostsoul.util.LostCityDimensionHelper;
@@ -37,8 +38,9 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = EnragedLostSoulMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class LostCityWorldEvents {
     private static final String SOUL_ENTITY_ID = "enragedlostsoul:enraged_lost_soul";
-    private static final int MAX_SPAWNER_NEARBY_SOULS = 5;
-    private static final int MAX_SOULS_PER_PLAYER = 42;
+    private static final int MAX_SPAWNER_NEARBY_SOULS_NORMAL = 5;
+    private static final int MAX_SPAWNER_NEARBY_SOULS_HARD = 8;
+    private static final int MAX_SOULS_PER_PLAYER_NORMAL = 42;
     private static final double SPAWNER_CHECK_RADIUS = 16.0D;
     private static MobSpawnSettings.SpawnerData soulSpawnerData;
 
@@ -131,16 +133,22 @@ public final class LostCityWorldEvents {
     }
 
     public static boolean isDimensionSoulCapReached(ServerLevel level) {
-        int maxSouls = MAX_SOULS_PER_PLAYER * Math.max(1, level.players().size());
+        if (EnragedLostSoulConfig.isHardMode()) {
+            return false;
+        }
+        int maxSouls = MAX_SOULS_PER_PLAYER_NORMAL * Math.max(1, level.players().size());
         return level.getEntities(ModEntities.ENRAGED_LOST_SOUL.get(), EnragedLostSoulEntity::isAlive).size() >= maxSouls;
     }
 
     private static boolean isSpawnerCrowded(ServerLevel level, double x, double y, double z) {
+        int maxSpawnerSouls = EnragedLostSoulConfig.isHardMode()
+                ? MAX_SPAWNER_NEARBY_SOULS_HARD
+                : MAX_SPAWNER_NEARBY_SOULS_NORMAL;
         AABB box = new AABB(
                 x - SPAWNER_CHECK_RADIUS, y - SPAWNER_CHECK_RADIUS, z - SPAWNER_CHECK_RADIUS,
                 x + SPAWNER_CHECK_RADIUS, y + SPAWNER_CHECK_RADIUS, z + SPAWNER_CHECK_RADIUS
         );
-        return level.getEntitiesOfClass(EnragedLostSoulEntity.class, box).size() >= MAX_SPAWNER_NEARBY_SOULS;
+        return level.getEntitiesOfClass(EnragedLostSoulEntity.class, box).size() >= maxSpawnerSouls;
     }
 
     private static void spawnReplacementSoul(

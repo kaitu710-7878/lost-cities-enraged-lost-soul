@@ -1,6 +1,7 @@
 package dev.modding.enragedlostsoul.world;
 
 import dev.modding.enragedlostsoul.EnragedLostSoulMod;
+import dev.modding.enragedlostsoul.config.EnragedLostSoulConfig;
 import dev.modding.enragedlostsoul.entity.EnragedLostSoulEntity;
 import dev.modding.enragedlostsoul.registry.ModEntities;
 import dev.modding.enragedlostsoul.util.LostCityDimensionHelper;
@@ -23,8 +24,10 @@ public final class LostCityPlayerSpawnerHandler {
     private static final String NBT_SPAWN_DELAY = "EnragedLostSoulPlayerSpawnerDelay";
     private static final int MIN_SPAWN_DELAY = 200;
     private static final int MAX_SPAWN_DELAY = 800;
-    private static final int SPAWN_COUNT = 2;
-    private static final int MAX_NEARBY_ENTITIES = 4;
+    private static final int SPAWN_COUNT_NORMAL = 2;
+    private static final int SPAWN_COUNT_HARD = 4;
+    private static final int MAX_NEARBY_ENTITIES_NORMAL = 4;
+    private static final int MAX_NEARBY_ENTITIES_HARD = 6;
     private static final double SPAWN_RANGE = 4.0D;
 
     private LostCityPlayerSpawnerHandler() {
@@ -55,17 +58,21 @@ public final class LostCityPlayerSpawnerHandler {
 
         data.putInt(NBT_SPAWN_DELAY, MIN_SPAWN_DELAY + random.nextInt(MAX_SPAWN_DELAY - MIN_SPAWN_DELAY));
 
-        if (LostCityWorldEvents.isDimensionSoulCapReached(serverLevel)) {
+        boolean hardMode = EnragedLostSoulConfig.isHardMode();
+        if (!hardMode && LostCityWorldEvents.isDimensionSoulCapReached(serverLevel)) {
             return;
         }
+
+        int maxNearby = hardMode ? MAX_NEARBY_ENTITIES_HARD : MAX_NEARBY_ENTITIES_NORMAL;
+        int spawnCount = hardMode ? SPAWN_COUNT_HARD : SPAWN_COUNT_NORMAL;
 
         AABB checkBox = player.getBoundingBox().inflate(SPAWN_RANGE * 2.0D, 4.0D, SPAWN_RANGE * 2.0D);
         int nearbyCount = serverLevel.getEntitiesOfClass(EnragedLostSoulEntity.class, checkBox).size();
-        if (nearbyCount >= MAX_NEARBY_ENTITIES) {
+        if (nearbyCount >= maxNearby) {
             return;
         }
 
-        int toSpawn = Math.min(SPAWN_COUNT, MAX_NEARBY_ENTITIES - nearbyCount);
+        int toSpawn = Math.min(spawnCount, maxNearby - nearbyCount);
         for (int i = 0; i < toSpawn; i++) {
             double spawnX = player.getX() + (random.nextDouble() - random.nextDouble()) * SPAWN_RANGE + 0.5D;
             double spawnY = player.getY() + random.nextInt(3) - 1;

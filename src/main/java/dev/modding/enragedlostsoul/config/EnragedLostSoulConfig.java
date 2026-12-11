@@ -10,6 +10,7 @@ public final class EnragedLostSoulConfig {
 
     public static final ForgeConfigSpec.EnumValue<DimensionGenerationMode> DIMENSION_GENERATION_MODE;
     public static final ForgeConfigSpec.ConfigValue<String> DIMENSION_PRESET;
+    public static final ForgeConfigSpec.EnumValue<DifficultyMode> DIFFICULTY_MODE;
 
     public enum DimensionGenerationMode {
         /**
@@ -20,6 +21,18 @@ public final class EnragedLostSoulConfig {
          * Leave Lost Cities' own dimension profile configuration untouched (legacy behavior).
          */
         LEGACY_VANILLA_LOST_CITIES
+    }
+
+    public enum DifficultyMode {
+        /**
+         * Balanced mode: 32-block detection (2x Vex range), persistent hostility once aggroed,
+         * 32-block chest open/close detection, 12 concurrent hostile souls cap, and 60% population cap.
+         */
+        NORMAL,
+        /**
+         * Legacy extreme mode: unconditional dimension-wide targeting and original spawn population limits.
+         */
+        HARD
     }
 
     static {
@@ -43,7 +56,22 @@ public final class EnragedLostSoulConfig {
                 .define("dimensionPreset", "default");
         builder.pop();
 
+        builder.push("gameplay");
+        DIFFICULTY_MODE = builder
+                .comment(
+                        "Difficulty/behavior mode for Enraged Lost Souls.",
+                        "NORMAL: 32-block detection (2x Vex normal & through-wall range), persistent hostility once aggroed,",
+                        "        32-block chest open/close detection, 12 concurrent hostile souls cap, and 60% spawn cap.",
+                        "HARD: Legacy extreme behavior with unconditional dimension-wide targeting and original higher spawn caps."
+                )
+                .defineEnum("difficultyMode", DifficultyMode.NORMAL);
+        builder.pop();
+
         COMMON_SPEC = builder.build();
+    }
+
+    public static boolean isHardMode() {
+        return COMMON_SPEC.isLoaded() && DIFFICULTY_MODE.get() == DifficultyMode.HARD;
     }
 
     private EnragedLostSoulConfig() {

@@ -26,12 +26,12 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Alerts nearby Enraged Lost Souls within 24 blocks when a player opens or closes a chest
+ * Alerts nearby Enraged Lost Souls within 32 blocks when a player opens or closes a chest
  * inside The Lost Cities dimension.
  */
 @Mod.EventBusSubscriber(modid = EnragedLostSoulMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class LostCityChestAlertHandler {
-    private static final double CHEST_DETECTION_RADIUS = 24.0D;
+    private static final double CHEST_DETECTION_RADIUS = 32.0D;
     private static final String NBT_OPENED_CHEST = "EnragedLostSoulOpenedChest";
 
     private LostCityChestAlertHandler() {

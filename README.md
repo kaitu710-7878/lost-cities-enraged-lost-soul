@@ -26,7 +26,7 @@
    - Uses the vanilla Vex model, texture, noclip phase-through behavior, and flight AI.
    - **Base Stats:** Max Health `800`, Armor `48`, Armor Toughness `12`, Attack Damage `24`, Apothic Attributes (`attributeslib`) Armor Pierce `8`.
    - Permanently affected by **Regeneration I**.
-   - **Targeting & Chest Detection:** Uses standard Vex nearby player detection (follow range and line of sight), plus detects players opening or closing chests within a **24-block radius**. At most **12** Enraged Lost Souls can concurrently target a player.
+   - **Targeting & Chest Detection:** In `NORMAL` mode (default), detects players within **32 blocks** (2x standard Vex normal and through-wall detection range) and **becomes persistently hostile** once aggroed, plus detects chest opening/closing within a **32-block radius**, with at most **12** concurrently hostile souls per player. Can be switched to `HARD` mode in [CONFIG.md](CONFIG.md) for legacy unconditional dimension-wide targeting and higher spawn caps.
    - **2x AI Processing Speed** (matching *Incomparably Mobs* AI tick doubling).
    - **Dimension-Exclusive:** Spawns only in `lostcities:lostcity` regardless of light level, and immediately vanishes if present in any other dimension.
    - **Dynamic Spawn Scaling:** Upon spawning, scales Max Health, Attack Damage, Armor, Armor Toughness, and Armor Pierce by a multiplier based on the nearest surviving player (with current health initialized to the scaled max health):
@@ -77,7 +77,7 @@
    - バニラのヴェックス（Vex）をベースとしたテクスチャ・AI・壁透過特性を持ちます。
    - **基礎ステータス:** 最大HP `800`、防御力 `48`、防具強度 `12`、攻撃力 `24`、Apothic Attributes（`attributeslib`）のアーマーピアス `8`。
    - 常に **再生レベル1** のポーション効果を受け続けます。
-   - **敵対条件・チェスト検知:** 通常のヴェックス（Vex）と同じ周囲プレイヤー感知に加えて、**半径24ブロック以内でのチェスト開閉**を検知して敵対します。同時に敵対できるロストソウルの上限は **12体** です。
+   - **敵対条件・チェスト検知:** 通常モード（`NORMAL` / デフォルト）では通常感知・壁越し感知ともにヴェックスの倍となる **半径32ブロック** 以内のプレイヤーを感知し、**1度敵対すると永続敵対** します。さらに **半径32ブロック以内でのチェスト開閉** も検知し、同時敵対上限は **12体** です。[CONFIG.md](CONFIG.md) から `HARD` モードに切り替えると、従来の常時敵対・高上限仕様で遊べます。
    - *Incomparably Mobs* と同じロジックにより、**AI処理速度が2倍** になっています。
    - **ディメンション限定:** ロストシティディメンション（`lostcities:lostcity`）でのみ光レベルを無視してスポーンし、それ以外のディメンションに存在する場合は即座に消滅します。
    - **スポーン時スケーリング:** スポーン時に最寄りの生存プレイヤーのステータスと有益なバフの種類数に応じて、最大HP・攻撃力・防御力・防具強度・アーマーピアスへ倍率強化を行います（最大HP増加に合わせて現在HPも最大値まで回復した状態でスポーンします）。
